@@ -13,6 +13,7 @@
 <body>
   <main id="experience" aria-label="Elsewhere Living Valley">
     <canvas id="world" aria-label="3D Living Valley"></canvas>
+    <audio id="valley-audio" src="./assets/audio/valley-ambience.wav" preload="auto" loop></audio>
     <div class="vignette"></div>
     <header class="topbar">
       <a class="brand" href="#" aria-label="Elsewhere home"><span class="brand-mark">e</span><span>elsewhere</span></a>
@@ -32,7 +33,7 @@
     <div class="world-hud" id="world-hud" aria-hidden="true">
       <div class="place-card"><span class="place-overline">YOU ARE HERE</span><strong>Living Valley</strong><span class="place-weather"><i></i><span id="hud-weather">Clear skies · Morning</span></span></div>
       <div class="crosshair"><span></span></div>
-      <div class="hud-bottom"><div class="walk-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>to wander</span><span class="hint-sep">·</span><span>mouse to look</span></div><button id="leave-world" class="leave-button">Leave valley <span>↗</span></button></div>
+      <div class="hud-bottom"><div class="walk-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>to wander</span><span class="hint-sep">·</span><span>drag to look</span></div><button id="leave-world" class="leave-button">Leave valley <span>↗</span></button></div>
     </div>
     <aside class="studio" id="studio" aria-hidden="true">
       <div class="studio-head"><div><span class="eyebrow">NATURE STUDIO</span><h2>Your valley</h2></div><button class="close-button" id="studio-close" aria-label="Close studio">×</button></div>

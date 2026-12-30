@@ -31,4 +31,5 @@ The current save flow keeps multiple local configurations and restores the selec
 ## Asset sources
 
 - `assets/grass_medium_02/` and `assets/rock_moss_set_01/`: Poly Haven, CC0. Original 1K glTF model files and texture dependencies are included. Source pages: [Grass Medium 02](https://polyhaven.com/a/grass_medium_02), [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01). Poly Haven's API and attribution information: https://polyhaven.com/our-api.
+- `assets/pine_sapling_small/` and `assets/forest_ground_01/`: Poly Haven, CC0 1K glTF and PBR ground maps. `assets/lakeside_sunrise_1k.hdr` supplies image-based reflections. Source pages: [Pine Sapling Small](https://polyhaven.com/a/pine_sapling_small), [Forest Ground 01](https://polyhaven.com/a/forrest_ground_01), [Lakeside Sunrise](https://polyhaven.com/a/lakeside_sunrise).
 - `assets/audio/valley-ambience.wav` and `assets/audio/songbirds.wav`: original generated loops for stream and breeze ambience, and separate bird calls.

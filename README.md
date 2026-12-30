@@ -10,9 +10,18 @@ VibePlayground is a collection of fun and creative games generated using vibe co
 2. **Tetris** : A modern implementation of the classic Tetris game with immersive sound effects.
 
     🔹 Tech Stack: HTML5, CSS, and JavaScript🔹
+    🔹 Play online: [tetris-mocha-delta.vercel.app](https://tetris-mocha-delta.vercel.app)🔹
+
 3. **NexCompare** : A modern web application that allows users to compare and format different types of files. With intuitive visualization and color-coded differences, NexCompare makes it easy to understand changes between files.
 
     🔹 Tech Stack: HTML5, CSS, and JavaScript🔹
+    🔹 Open online: [nex-compare.vercel.app](https://nex-compare.vercel.app)🔹
+
+4. **Elsewhere — Living Valley** : An immersive, explorable nature sanctuary with configurable atmosphere, weather and light.
+
+    🔹 Tech Stack: HTML5, CSS, JavaScript, and Three.js🔹
+    🔹 Run locally: `cd elsewhere && python3 -m http.server 8000`🔹
+    🔹 Deploy to Vercel: `cd elsewhere && npx vercel`🔹
 
 #### 🌟 Contributing
 Want to add your own vibe-coded games to VibePlayground? Feel free to fork the repo, submit pull requests, and share your creative game ideas! 🚀🎮

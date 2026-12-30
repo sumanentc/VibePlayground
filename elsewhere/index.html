@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#d8e5da" />
+  <title>Elsewhere — Living Valley</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main id="experience" aria-label="Elsewhere Living Valley">
+    <canvas id="world" aria-label="3D Living Valley"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Elsewhere home"><span class="brand-mark">e</span><span>elsewhere</span></a>
+      <div class="top-center"><span class="live-dot"></span><span id="weather-label">A clear morning</span><span class="top-divider">·</span><span>Living Valley</span></div>
+      <div class="top-actions">
+        <button class="icon-button" id="sound-toggle" aria-label="Turn ambient sound on" title="Ambient sound"><span class="sound-icon">♫</span><span class="sound-state">Sound off</span></button>
+        <button class="icon-button" id="studio-open" aria-label="Open Nature Studio" title="Nature Studio"><span class="sliders-icon">☷</span><span class="sound-state">Studio</span></button>
+      </div>
+    </header>
+    <section class="intro" id="intro">
+      <div class="intro-kicker"><span></span> YOUR PERSONAL NATURE SANCTUARY</div>
+      <h1>Find your<br /><em>somewhere.</em></h1>
+      <p>A quiet valley, shaped by light, water and the wind.<br class="desktop-break" /> Come in and stay a while.</p>
+      <button class="primary-button" id="enter-world"><span>Step into the valley</span><span class="button-arrow">↗</span></button>
+      <div class="intro-foot"><span class="sun-symbol">◌</span> Take a breath. There’s nowhere else to be.</div>
+    </section>
+    <div class="world-hud" id="world-hud" aria-hidden="true">
+      <div class="place-card"><span class="place-overline">YOU ARE HERE</span><strong>Living Valley</strong><span class="place-weather"><i></i><span id="hud-weather">Clear skies · Morning</span></span></div>
+      <div class="crosshair"><span></span></div>
+      <div class="hud-bottom"><div class="walk-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>to wander</span><span class="hint-sep">·</span><span>mouse to look</span></div><button id="leave-world" class="leave-button">Leave valley <span>↗</span></button></div>
+    </div>
+    <aside class="studio" id="studio" aria-hidden="true">
+      <div class="studio-head"><div><span class="eyebrow">NATURE STUDIO</span><h2>Your valley</h2></div><button class="close-button" id="studio-close" aria-label="Close studio">×</button></div>
+      <p class="studio-intro">A few small changes can make a place feel like yours.</p>
+      <div class="studio-scroll">
+        <section class="control-section"><div class="section-heading"><h3>Light &amp; sky</h3><span>01</span></div><div class="choice-row" id="time-choices"><button data-time="morning" class="choice active"><span class="choice-glyph morning-glyph">☼</span><span>Morning</span></button><button data-time="sunset" class="choice"><span class="choice-glyph sunset-glyph">◒</span><span>Sunset</span></button><button data-time="night" class="choice"><span class="choice-glyph night-glyph">☾</span><span>Night</span></button></div></section>
+        <section class="control-section"><div class="section-heading"><h3>Weather</h3><span>02</span></div><div class="choice-row weather-row" id="weather-choices"><button data-weather="clear" class="choice active"><span class="weather-glyph">☀</span><span>Clear</span></button><button data-weather="rain" class="choice"><span class="weather-glyph rain-glyph">☂</span><span>Rain</span></button><button data-weather="fog" class="choice"><span class="weather-glyph fog-glyph">≋</span><span>Soft fog</span></button></div></section>
+        <section class="control-section"><div class="section-heading"><h3>Valley floor</h3><span>03</span></div><label class="range-label" for="greenery"><span>Wild growth</span><span id="greenery-value">A little more</span></label><input id="greenery" type="range" min="0.25" max="1" step="0.01" value="0.68" /><div class="range-scale"><span>Open meadow</span><span>Deep woods</span></div></section>
+        <section class="control-section"><div class="section-heading"><h3>The breeze</h3><span>04</span></div><label class="range-label" for="wind"><span>Wind through the trees</span><span id="wind-value">Gentle</span></label><input id="wind" type="range" min="0" max="1" step="0.01" value="0.38" /><div class="range-scale"><span>Still</span><span>Wandering</span></div></section>
+        <section class="save-card"><div class="save-copy"><span class="save-icon">✳</span><div><strong>Keep this moment</strong><small>Save your valley just as it is.</small></div></div><button class="save-button" id="save-world">Save</button></section>
+        <div class="saved-worlds" id="saved-worlds"></div>
+      </div>
+      <div class="studio-footer"><span class="footer-leaf">✳</span> Your world, your own little elsewhere.</div>
+    </aside>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="mobile-controls" id="mobile-controls" aria-hidden="true"><div class="joystick" id="joystick"><span></span></div><div class="look-note">drag to look</div></div>
+    <div class="loading" id="loading"><span class="loading-mark">e</span><span>Finding your somewhere…</span></div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

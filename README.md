@@ -19,6 +19,7 @@ VibePlayground is a collection of fun and creative games generated using vibe co
 
 4. **Elsewhere — Living Valley** : An immersive, explorable nature sanctuary with configurable atmosphere, weather and light.
 
+    🔹 Play online: [vibeplayground-elsewhere.vercel.app](https://vibeplayground-elsewhere.vercel.app)🔹
     🔹 Tech Stack: HTML5, CSS, JavaScript, and Three.js🔹
     🔹 Run locally: `cd elsewhere && python3 -m http.server 8000`🔹
     🔹 Deploy to Vercel: `cd elsewhere && npx vercel`🔹

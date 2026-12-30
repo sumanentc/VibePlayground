@@ -80,22 +80,29 @@ canvas {
     align-items: center;
     z-index: 100;
     text-align: center;
+    box-sizing: border-box;
+    padding: 12px;
+    overflow-y: auto;
 }
 
 .start-content {
     background-color: rgba(0, 0, 0, 0.7);
-    padding: 30px 50px;
+    box-sizing: border-box;
+    padding: clamp(16px, 4vh, 30px) clamp(16px, 5vw, 50px);
     border-radius: 10px;
     border: 2px solid #0ff;
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
-    max-width: 400px;
-    width: 100%;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    max-width: 500px;
+    width: min(100%, 500px);
+    max-height: 100%;
+    overflow-y: auto;
+    position: relative;
     animation: glow 2s infinite alternate;
     z-index: 101;
+}
+
+.start-content > div {
+    flex-wrap: wrap;
 }
 
 @keyframes glow {
@@ -108,7 +115,7 @@ canvas {
 }
 
 #start-screen h2, #game-over h2 {
-    font-size: 3rem;
+    font-size: clamp(1.75rem, 8vw, 3rem);
     color: #0ff;
     margin-bottom: 1rem;
     text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);

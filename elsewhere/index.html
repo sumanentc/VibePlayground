@@ -14,6 +14,7 @@
   <main id="experience" aria-label="Elsewhere Living Valley">
     <canvas id="world" aria-label="3D Living Valley"></canvas>
     <audio id="valley-audio" src="./assets/audio/valley-ambience.wav" preload="auto" loop></audio>
+    <audio id="bird-audio" src="./assets/audio/songbirds.wav" preload="auto" loop></audio>
     <div class="vignette"></div>
     <header class="topbar">
       <a class="brand" href="#" aria-label="Elsewhere home"><span class="brand-mark">e</span><span>elsewhere</span></a>
@@ -32,8 +33,9 @@
     </section>
     <div class="world-hud" id="world-hud" aria-hidden="true">
       <div class="place-card"><span class="place-overline">YOU ARE HERE</span><strong>Living Valley</strong><span class="place-weather"><i></i><span id="hud-weather">Clear skies · Morning</span></span></div>
+      <div class="world-actions" aria-label="Explorer actions"><button id="sleep-action" title="Rest on the grass">☾ <span>Rest</span></button><button id="sit-action" title="Sit on a nearby rock">◒ <span>Sit</span></button><button id="touch-action" title="Touch nearby flowers or grass">✿ <span>Touch</span></button><button id="run-action" title="Hold to run">» <span>Run</span></button><button id="jump-action" title="Jump">↟ <span>Jump</span></button><button id="stand-action" class="stand-action" title="Stand up">↑ <span>Stand</span></button></div>
       <div class="crosshair"><span></span></div>
-      <div class="hud-bottom"><div class="walk-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>or arrow keys to wander</span><span class="hint-sep">·</span><span>drag to look</span></div><div class="hud-actions"><button id="reset-walk" class="leave-button reset-button">Reset walk <span>↻</span></button><button id="leave-world" class="leave-button">Leave valley <span>↗</span></button></div></div>
+      <div class="hud-bottom"><div class="walk-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>or arrow keys to wander</span><span class="hint-sep">·</span><span>Shift to run · Space to jump · drag to look</span></div><div class="hud-actions"><button id="reset-walk" class="leave-button reset-button">Reset walk <span>↻</span></button><button id="leave-world" class="leave-button">Leave valley <span>↗</span></button></div></div>
     </div>
     <aside class="studio" id="studio" aria-hidden="true">
       <div class="studio-head"><div><span class="eyebrow">NATURE STUDIO</span><h2>Your valley</h2></div><button class="close-button" id="studio-close" aria-label="Close studio">×</button></div>
@@ -43,6 +45,7 @@
         <section class="control-section"><div class="section-heading"><h3>Weather</h3><span>02</span></div><div class="choice-row weather-row" id="weather-choices"><button data-weather="clear" class="choice active"><span class="weather-glyph">☀</span><span>Clear</span></button><button data-weather="rain" class="choice"><span class="weather-glyph rain-glyph">☂</span><span>Rain</span></button><button data-weather="fog" class="choice"><span class="weather-glyph fog-glyph">≋</span><span>Soft fog</span></button></div></section>
         <section class="control-section"><div class="section-heading"><h3>Valley floor</h3><span>03</span></div><label class="range-label" for="greenery"><span>Wild growth</span><span id="greenery-value">A little more</span></label><input id="greenery" type="range" min="0.25" max="1" step="0.01" value="0.68" /><div class="range-scale"><span>Open meadow</span><span>Deep woods</span></div></section>
         <section class="control-section"><div class="section-heading"><h3>The breeze</h3><span>04</span></div><label class="range-label" for="wind"><span>Wind through the trees</span><span id="wind-value">Gentle</span></label><input id="wind" type="range" min="0" max="1" step="0.01" value="0.38" /><div class="range-scale"><span>Still</span><span>Wandering</span></div></section>
+        <section class="control-section"><div class="section-heading"><h3>Small visitors</h3><span>05</span></div><div class="life-options"><button class="life-choice active" data-life="flowers"><span class="life-icon flower-icon">✿</span><span class="life-name">Wildflowers</span><span class="life-state">On</span></button><button class="life-choice active" data-life="butterflies"><span class="life-icon butterfly-icon">❋</span><span class="life-name">Butterflies</span><span class="life-state">On</span></button><button class="life-choice active" data-life="birds"><span class="life-icon bird-icon">⌁</span><span class="life-name">Songbirds</span><span class="life-state">On</span></button></div></section>
         <section class="save-card"><div class="save-copy"><span class="save-icon">✳</span><div><strong>Keep this moment</strong><small>Save your valley just as it is.</small></div></div><button class="save-button" id="save-world">Save</button></section>
         <div class="saved-worlds" id="saved-worlds"></div>
       </div>

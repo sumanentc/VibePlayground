@@ -19,7 +19,9 @@ class Renderer {
         // Set up canvas sizes
         this.resizeCanvases();
         
-        // Listen for window resize
+        // Resize when the game panel changes, including orientation and layout changes.
+        this.resizeObserver = new ResizeObserver(() => this.resizeCanvases());
+        this.resizeObserver.observe(this.canvas.parentElement);
         window.addEventListener('resize', () => this.resizeCanvases());
     }
     
@@ -30,20 +32,24 @@ class Renderer {
         // Main canvas
         const container = this.canvas.parentElement;
         
-        // Calculate proper width based on the grid size
-        const gridWidth = CONFIG.GRID.WIDTH * CONFIG.GRID.BLOCK_SIZE;
-        const gridHeight = CONFIG.GRID.HEIGHT * CONFIG.GRID.BLOCK_SIZE;
-        
-        // Set minimum width to accommodate full grid width
-        this.canvas.width = Math.max(gridWidth + 100, container.clientWidth);
-        this.canvas.height = Math.max(gridHeight + 100, container.clientHeight);
-        
-        // Block size based on canvas height
-        this.blockSize = CONFIG.GRID.BLOCK_SIZE;
-        
-        // Calculate the starting x position to center the grid
-        this.gridOffsetX = (this.canvas.width - gridWidth) / 2;
-        this.gridOffsetY = (this.canvas.height - gridHeight) / 2;
+        const width = Math.max(1, container.clientWidth);
+        const height = Math.max(1, container.clientHeight);
+        this.canvas.width = width;
+        this.canvas.height = height;
+
+        // Keep every cell square and fit all 20 rows in the available panel.
+        // Mobile controls sit at the bottom, so reserve room for them.
+        const compactLayout = window.matchMedia('(max-width: 768px), (max-height: 500px)').matches;
+        const controlSpace = compactLayout ? 76 : 16;
+        this.blockSize = Math.max(1, Math.min(
+            CONFIG.GRID.BLOCK_SIZE,
+            width / CONFIG.GRID.WIDTH,
+            Math.max(1, height - controlSpace) / CONFIG.GRID.HEIGHT
+        ));
+        const gridWidth = CONFIG.GRID.WIDTH * this.blockSize;
+        const gridHeight = CONFIG.GRID.HEIGHT * this.blockSize;
+        this.gridOffsetX = (width - gridWidth) / 2;
+        this.gridOffsetY = Math.max(0, (height - controlSpace - gridHeight) / 2);
         
         // Next piece canvas
         this.nextCanvas.width = 100;
@@ -65,7 +71,9 @@ class Renderer {
      * Draw the game grid
      */
     drawGrid(grid) {
-        const { WIDTH, HEIGHT, BLOCK_SIZE, BORDER_WIDTH } = CONFIG.GRID;
+        const { WIDTH, HEIGHT } = CONFIG.GRID;
+        const BORDER_WIDTH = Math.min(CONFIG.GRID.BORDER_WIDTH, this.blockSize * 0.15);
+        const BLOCK_SIZE = this.blockSize;
         
         // Draw grid background
         this.ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
@@ -111,7 +119,8 @@ class Renderer {
      * Draw a single block at the specified position
      */
     drawBlock(x, y, color, opacity = 1) {
-        const { BLOCK_SIZE, BORDER_WIDTH } = CONFIG.GRID;
+        const BLOCK_SIZE = this.blockSize;
+        const BORDER_WIDTH = Math.min(CONFIG.GRID.BORDER_WIDTH, this.blockSize * 0.15);
         
         // Block coordinates
         const blockX = this.gridOffsetX + x * BLOCK_SIZE;
@@ -399,7 +408,7 @@ class Renderer {
         // Set up clipping to prevent rendering outside the grid
         this.ctx.save();
         this.ctx.beginPath();
-        this.ctx.rect(this.gridOffsetX, this.gridOffsetY, CONFIG.GRID.WIDTH * CONFIG.GRID.BLOCK_SIZE, CONFIG.GRID.HEIGHT * CONFIG.GRID.BLOCK_SIZE);
+        this.ctx.rect(this.gridOffsetX, this.gridOffsetY, CONFIG.GRID.WIDTH * this.blockSize, CONFIG.GRID.HEIGHT * this.blockSize);
         this.ctx.clip();
         
         // Draw all particles
@@ -462,7 +471,8 @@ class Renderer {
         
         const blocks = tetromino.getBlocks();
         const { x, y, color } = tetromino;
-        const { BLOCK_SIZE, BORDER_WIDTH } = CONFIG.GRID;
+        const BLOCK_SIZE = this.blockSize;
+        const BORDER_WIDTH = Math.min(CONFIG.GRID.BORDER_WIDTH, this.blockSize * 0.15);
         
         // Only proceed if the tetromino is in the top rows
         if (y > 2) return;
@@ -537,9 +547,9 @@ class Renderer {
         this.ctx.fillStyle = '#000000';
         this.ctx.fillRect(
             0,
-            -CONFIG.GRID.BLOCK_SIZE * 4,
-            CONFIG.GRID.WIDTH * CONFIG.GRID.BLOCK_SIZE,
-            CONFIG.GRID.BLOCK_SIZE * 4
+            -this.blockSize * 4,
+            CONFIG.GRID.WIDTH * this.blockSize,
+            this.blockSize * 4
         );
         
         // Draw grid background
@@ -547,8 +557,8 @@ class Renderer {
         this.ctx.fillRect(
             this.gridOffsetX,
             this.gridOffsetY,
-            CONFIG.GRID.WIDTH * CONFIG.GRID.BLOCK_SIZE,
-            CONFIG.GRID.HEIGHT * CONFIG.GRID.BLOCK_SIZE
+            CONFIG.GRID.WIDTH * this.blockSize,
+            CONFIG.GRID.HEIGHT * this.blockSize
         );
         
         // Draw grid lines
@@ -621,22 +631,22 @@ class Renderer {
         // Draw vertical lines
         for (let x = 0; x <= CONFIG.GRID.WIDTH; x++) {
             this.ctx.beginPath();
-            this.ctx.moveTo(this.gridOffsetX + x * CONFIG.GRID.BLOCK_SIZE, this.gridOffsetY);
-            this.ctx.lineTo(this.gridOffsetX + x * CONFIG.GRID.BLOCK_SIZE, this.gridOffsetY + CONFIG.GRID.HEIGHT * CONFIG.GRID.BLOCK_SIZE);
+            this.ctx.moveTo(this.gridOffsetX + x * this.blockSize, this.gridOffsetY);
+            this.ctx.lineTo(this.gridOffsetX + x * this.blockSize, this.gridOffsetY + CONFIG.GRID.HEIGHT * this.blockSize);
             this.ctx.stroke();
         }
         
         // Draw horizontal lines
         for (let y = 0; y <= CONFIG.GRID.HEIGHT; y++) {
             this.ctx.beginPath();
-            this.ctx.moveTo(this.gridOffsetX, this.gridOffsetY + y * CONFIG.GRID.BLOCK_SIZE);
-            this.ctx.lineTo(this.gridOffsetX + CONFIG.GRID.WIDTH * CONFIG.GRID.BLOCK_SIZE, this.gridOffsetY + y * CONFIG.GRID.BLOCK_SIZE);
+            this.ctx.moveTo(this.gridOffsetX, this.gridOffsetY + y * this.blockSize);
+            this.ctx.lineTo(this.gridOffsetX + CONFIG.GRID.WIDTH * this.blockSize, this.gridOffsetY + y * this.blockSize);
             this.ctx.stroke();
         }
         
         // Draw outer border with thicker lines
         this.ctx.strokeStyle = 'rgba(200, 200, 200, 1)';
         this.ctx.lineWidth = 2;
-        this.ctx.strokeRect(this.gridOffsetX, this.gridOffsetY, CONFIG.GRID.WIDTH * CONFIG.GRID.BLOCK_SIZE, CONFIG.GRID.HEIGHT * CONFIG.GRID.BLOCK_SIZE);
+        this.ctx.strokeRect(this.gridOffsetX, this.gridOffsetY, CONFIG.GRID.WIDTH * this.blockSize, CONFIG.GRID.HEIGHT * this.blockSize);
     }
 }

@@ -33,7 +33,7 @@ class UIManager {
         // Touch controls (mobile)
         this.touchControls = document.querySelectorAll('.touch-control');
         
-        this.isMobile = window.innerWidth <= 768;
+        this.isMobile = window.innerWidth <= 768 || window.innerHeight <= 500;
         
         this.initialize();
     }
@@ -169,7 +169,7 @@ class UIManager {
 
     checkMobile() {
         const touchControls = document.querySelector('.touch-controls');
-        this.isMobile = window.innerWidth <= 768;
+        this.isMobile = window.innerWidth <= 768 || window.innerHeight <= 500;
         if (touchControls) {
             if (this.isMobile) {
                 touchControls.style.display = 'flex';

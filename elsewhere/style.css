@@ -2,3 +2,4 @@
 
 #experience.exploring #world{cursor:none;touch-action:none}.world-hud{pointer-events:none!important}.leave-button{pointer-events:auto}#valley-audio{display:none}
 #experience.exploring .crosshair{display:none}
+.hud-actions{display:flex;gap:8px;align-items:center}.reset-button{background:rgba(29,44,36,.13)}@media(max-width:700px){.hud-actions{gap:5px}.reset-button{padding:0 9px}.leave-button{gap:8px}}

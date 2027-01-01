@@ -46,20 +46,42 @@ export class Valley {
     this.rocks=[];for(let i=0;i<30;i++){let z=-10-i*1.13;let center=1.7*Math.sin(z*.105);for(const side of [-1,1]){const x=center+side*(2.4+Math.sin(i*3.6)*.55);const r=.65+(i%4)*.21;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshStandardMaterial({color:['#806247','#967650','#6d523a'][i%3],roughness:.95}));rock.position.set(x,this.terrain(x,z)+.38,z);rock.scale.set(1.1,.55,.8);rock.rotation.set(i*.4,i*.7,i*.22);rock.castShadow=true;rock.receiveShadow=true;this.scene.add(rock);this.rocks.push(rock);this.collisionObjects.push({x,z,radius:r*1.1+.52,object:rock})}}
   }
   makeCharacter(){
-    const skin=new THREE.MeshStandardMaterial({color:0xf4cba8,roughness:.84});const hair=new THREE.MeshStandardMaterial({color:0x78523c,roughness:.9});const coat=new THREE.MeshStandardMaterial({color:0x76966c,roughness:.88});const scarf=new THREE.MeshStandardMaterial({color:0xe4ae67,roughness:.8});const trousers=new THREE.MeshStandardMaterial({color:0x53675d,roughness:.9});const boots=new THREE.MeshStandardMaterial({color:0x72513c,roughness:.9});const white=new THREE.MeshStandardMaterial({color:0xfff8e9,roughness:.7});const pupil=new THREE.MeshStandardMaterial({color:0x32443b,roughness:.55});const cheek=new THREE.MeshStandardMaterial({color:0xe69c87,roughness:.8});const hat=new THREE.MeshStandardMaterial({color:0xd08b55,roughness:.85});
+    const skin=new THREE.MeshStandardMaterial({color:0xe9bd9b,roughness:.9});const hair=new THREE.MeshStandardMaterial({color:0x493024,roughness:.94});const hairLight=new THREE.MeshStandardMaterial({color:0x62402d,roughness:.94});const coat=new THREE.MeshStandardMaterial({color:0x587b5b,roughness:.92});const coatLight=new THREE.MeshStandardMaterial({color:0x71916b,roughness:.9});const scarf=new THREE.MeshStandardMaterial({color:0xc78c55,roughness:.9});const trousers=new THREE.MeshStandardMaterial({color:0x394d47,roughness:.94});const boots=new THREE.MeshStandardMaterial({color:0x654530,roughness:.92});const white=new THREE.MeshStandardMaterial({color:0xfff7e9,roughness:.75});const iris=new THREE.MeshStandardMaterial({color:0x6b4a32,roughness:.58});const pupil=new THREE.MeshStandardMaterial({color:0x18231e,roughness:.5});const catchlight=new THREE.MeshBasicMaterial({color:0xfff8e9});const cheek=new THREE.MeshStandardMaterial({color:0xd98c7d,roughness:.9});const hat=new THREE.MeshStandardMaterial({color:0x8b5638,roughness:.98});const hatRib=new THREE.MeshStandardMaterial({color:0x70442f,roughness:1});const seam=new THREE.MeshStandardMaterial({color:0xb9c49c,roughness:.9});
     const makePart=(geometry,material,parent,position,scale)=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);if(scale)mesh.scale.set(...scale);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
     this.player=new THREE.Group();this.player.position.set(this.trailX(32),this.terrain(this.trailX(32),32),32);this.player.scale.setScalar(.82);this.player.visible=false;this.player.rotation.y=0;this.scene.add(this.player);
     const body=new THREE.Group();this.player.add(body);this.avatarBody=body;
-    makePart(new THREE.CapsuleGeometry(.255,.34,4,9),coat,body,[0,.82,0]);
-    makePart(new THREE.SphereGeometry(.32,18,14),skin,body,[0,1.45,-.015],[1,.98,.93]);
-    makePart(new THREE.SphereGeometry(.3,14,10),hair,body,[0,1.64,.035],[1.02,.62,.98]);
-    makePart(new THREE.SphereGeometry(.2,12,8),hair,body,[0,1.43,.205],[.92,.5,.68]);
-    makePart(new THREE.SphereGeometry(.22,14,10),hat,body,[0,1.69,-.005],[1,.58,1.04]);makePart(new THREE.SphereGeometry(.065,10,8),scarf,body,[0,1.83,-.005]);
-    for(const s of [-1,1]){makePart(new THREE.SphereGeometry(.075,10,8),skin,body,[s*.28,1.44,0]);makePart(new THREE.SphereGeometry(.055,10,8),white,body,[s*.115,1.49,-.258],[1,.92,.55]);makePart(new THREE.SphereGeometry(.026,8,6),pupil,body,[s*.112,1.49,-.287],[1,1,.65]);makePart(new THREE.SphereGeometry(.052,8,6),cheek,body,[s*.19,1.37,-.242],[1,.62,.45])}
-    makePart(new THREE.SphereGeometry(.047,8,6),skin,body,[0,1.39,-.3],[.86,.78,.75]);
-    const smile=new THREE.Mesh(new THREE.TorusGeometry(.055,.009,5,12,Math.PI),new THREE.MeshStandardMaterial({color:0x805745,roughness:.8}));smile.position.set(0,1.325,-.285);smile.rotation.z=Math.PI;body.add(smile);
-    const neckRing=new THREE.Mesh(new THREE.TorusGeometry(.135,.045,7,16),scarf);neckRing.rotation.x=Math.PI/2;neckRing.position.set(0,1.18,0);neckRing.castShadow=true;body.add(neckRing);
-    makePart(new THREE.SphereGeometry(.2,12,10),new THREE.MeshStandardMaterial({color:0xc87858,roughness:.94}),body,[0,.85,.225],[.8,1,.58]);
+    makePart(new THREE.CapsuleGeometry(.245,.34,5,12),coat,body,[0,.82,0]);
+    makePart(new THREE.SphereGeometry(.235,18,14),coatLight,body,[0,.9,-.12],[.86,.78,.58]);
+    // Short jacket collar, stitched front placket and soft backpack straps give the outfit a lived-in silhouette.
+    makePart(new THREE.CapsuleGeometry(.025,.38,3,7),seam,body,[0,.84,-.246]);
+    for(let i=0;i<3;i++)makePart(new THREE.SphereGeometry(.018,8,6),scarf,body,[0,.72+i*.115,-.273],[1,1,.55]);
+    for(const s of [-1,1]){const strap=makePart(new THREE.CapsuleGeometry(.025,.32,3,7),scarf,body,[s*.155,.9,.155]);strap.rotation.z=s*-.12}
+    const head=new THREE.Group();head.position.set(0,1.43,-.01);body.add(head);this.avatarHead=head;this.avatarEyes=[];
+    // Gentle cheek fullness and a slightly tapered jaw keep the face soft without the balloon-like toy shape.
+    makePart(new THREE.SphereGeometry(.305,24,18),skin,head,[0,0,0],[.91,1.04,.88]);
+    makePart(new THREE.SphereGeometry(.16,16,12),skin,head,[0,-.115,-.005],[.86,.68,.83]);
+    for(const s of [-1,1]){
+      makePart(new THREE.SphereGeometry(.068,14,10),skin,head,[s*.27,.015,-.005],[.9,1,.76]);
+      const eye=new THREE.Group();eye.position.set(s*.105,.035,-.257);head.add(eye);this.avatarEyes.push(eye);
+      makePart(new THREE.SphereGeometry(.055,16,12),white,eye,[0,0,0],[1,.82,.46]);
+      makePart(new THREE.SphereGeometry(.031,14,10),iris,eye,[s*.004,-.003,-.033],[1,.94,.5]);
+      makePart(new THREE.SphereGeometry(.019,12,8),pupil,eye,[s*.004,-.003,-.05],[1,1,.5]);
+      makePart(new THREE.SphereGeometry(.009,8,6),catchlight,eye,[-.008,.012,-.059]);
+      makePart(new THREE.CapsuleGeometry(.009,.045,3,6),hairLight,head,[s*.106,.111,-.27]).rotation.z=s*-.12;
+      makePart(new THREE.SphereGeometry(.045,12,8),cheek,head,[s*.184,-.092,-.218],[1,.48,.35]);
+    }
+    makePart(new THREE.SphereGeometry(.034,12,8),skin,head,[0,-.05,-.287],[.84,.74,.72]);
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(.046,.007,6,16,Math.PI),new THREE.MeshStandardMaterial({color:0x754637,roughness:.92}));smile.position.set(0,-.142,-.267);smile.rotation.z=Math.PI;head.add(smile);
+    // Hairline, loose curls and a small knit cap are layered instead of a single smooth helmet shape.
+    makePart(new THREE.SphereGeometry(.285,20,14),hair,head,[0,.158,.025],[.98,.56,.91]);
+    for(let i=0;i<7;i++){const a=(i/6-.5)*Math.PI*.9;const lock=makePart(new THREE.SphereGeometry(.074,12,9),i%2?hair:hairLight,head,[Math.sin(a)*.25,.112,Math.cos(a)*.20],[.8,.72,1.05]);lock.rotation.y=a*.35}
+    makePart(new THREE.SphereGeometry(.277,24,16),hat,head,[0,.245,.005],[1,.48,1]);
+    makePart(new THREE.CylinderGeometry(.259,.278,.105,24),hatRib,head,[0,.165,.005]);
+    // Fine raised knit lines catch the soft scene light without reading as hard plastic.
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;const rib=makePart(new THREE.CapsuleGeometry(.006,.055,2,5),hat,head,[Math.sin(a)*.272,.165,Math.cos(a)*.272]);rib.rotation.y=a}
+    makePart(new THREE.SphereGeometry(.045,12,8),hat,head,[0,.47,.005],[1,.88,1]);
+    const neckRing=new THREE.Mesh(new THREE.TorusGeometry(.135,.042,8,20),scarf);neckRing.rotation.x=Math.PI/2;neckRing.position.set(0,1.17,0);neckRing.castShadow=true;body.add(neckRing);
+    const backpack=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.22,4,10),new THREE.MeshStandardMaterial({color:0x8c583c,roughness:.96}));backpack.position.set(0,.84,.235);backpack.scale.set(.82,1,.55);backpack.castShadow=true;body.add(backpack);
     const armGeo=new THREE.CapsuleGeometry(.085,.22,3,7),forearmGeo=new THREE.CapsuleGeometry(.073,.18,3,7),thighGeo=new THREE.CapsuleGeometry(.095,.16,3,7),shinGeo=new THREE.CapsuleGeometry(.085,.17,3,7);this.avatarArms=[];this.avatarElbows=[];this.avatarLegs=[];this.avatarKnees=[];
     for(const s of [-1,1]){
       const arm=new THREE.Group();arm.position.set(s*.29,1.02,0);body.add(arm);makePart(armGeo,coat,arm,[0,-.115,0]);const elbow=new THREE.Group();elbow.position.set(0,-.235,0);arm.add(elbow);makePart(forearmGeo,coat,elbow,[0,-.09,0]);makePart(new THREE.SphereGeometry(.085,8,6),skin,elbow,[0,-.205,-.012]);this.avatarArms.push(arm);this.avatarElbows.push(elbow);
@@ -177,6 +199,14 @@ export class Valley {
     this.avatarBody.position.y+=(bodyY-this.avatarBody.position.y)*Math.min(1,dt*6);
     const sway=walking ? Math.sin(step)*(running ? .035 : .018) : Math.sin(t*.65)*.012;
     this.avatarBody.rotation.z+=(sway-this.avatarBody.rotation.z)*Math.min(1,dt*5);
+    const headYaw=pose==='sleep'?0:walking?Math.sin(step*.48)*.045:Math.sin(t*.42)*.028;
+    const headTilt=pose==='sleep'?0:walking?Math.sin(step*.5)*.018:Math.sin(t*.61)*.012;
+    const headNod=pose==='sleep'?0:walking?(running?-.045:-.018):Math.sin(t*.83)*.009;
+    this.avatarHead.rotation.y+=(headYaw-this.avatarHead.rotation.y)*Math.min(1,dt*3.5);
+    this.avatarHead.rotation.z+=(headTilt-this.avatarHead.rotation.z)*Math.min(1,dt*3.5);
+    this.avatarHead.rotation.x+=(headNod-this.avatarHead.rotation.x)*Math.min(1,dt*3.5);
+    const blinkPhase=(t+1.7)%4.8,blink=pose==='sleep'?1:blinkPhase<.15?Math.sin(blinkPhase/.15*Math.PI):0;
+    this.avatarEyes.forEach(eye=>{eye.scale.y=1-blink*.9});
     this.avatarLegs.forEach((leg,i)=>{const stride=running ? .72 : .48,target=pose==='sit' ? 1.12 : pose==='sleep' ? 0 : walking ? Math.sin(step+i*Math.PI)*stride : Math.sin(t*1.2+i)*.012;leg.rotation.x+=(target-leg.rotation.x)*Math.min(1,dt*9)});
     this.avatarKnees.forEach((knee,i)=>{const bend=pose==='sit' ? .8 : walking ? Math.max(0,Math.sin(step+i*Math.PI+Math.PI*.3))*(running ? .8 : .36) : Math.sin(t*.8+i)*.01;knee.rotation.x+=(bend-knee.rotation.x)*Math.min(1,dt*10)});
     this.avatarArms.forEach((arm,i)=>{const swing=running ? .62 : .38,target=pose==='touch'&&i===0 ? 1.08 : pose==='sleep' ? 0 : walking ? Math.sin(step+i*Math.PI+Math.PI)*swing : pose==='sit' ? .22 : Math.sin(t*.9+i)*.015;arm.rotation.x+=(target-arm.rotation.x)*Math.min(1,dt*8)});

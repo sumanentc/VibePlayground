@@ -7,7 +7,7 @@ cd elsewhere
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. Three.js is loaded from esm.sh; the editorial font is served by Google Fonts. The valley combines lightweight procedural terrain, tree placement, water and wildlife with locally bundled 1K Poly Haven grass and mossy rock models. Stream and breeze ambience starts on entry, with a separate birdsong layer that follows the Songbirds option in Nature Studio.
+Open `http://localhost:8000`. Three.js is loaded from esm.sh; the editorial font is served by Google Fonts. The valley combines lightweight procedural terrain, tree placement, water and wildlife with a dense instanced meadow whose blades bend with the configured wind and react when the child reaches down to feel the grass. Locally bundled 1K Poly Haven grass and mossy rock models add smaller environmental details. Stream and breeze ambience starts on entry, with a separate birdsong layer that follows the Songbirds option in Nature Studio.
 
 ## Deploy to Vercel
 

@@ -7,4 +7,5 @@
 @media(max-width:700px){.world-actions{bottom:185px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 40px);scrollbar-width:none}.world-actions::-webkit-scrollbar{display:none}}
 .world-actions button.running{background:#f4f1e8;color:#304b3a;text-shadow:none;box-shadow:0 0 0 2px #f4f1e844}
 .world-actions .snow-catch-action[hidden]{display:none}
+.movement-actions{display:flex;align-items:center;gap:7px;margin-left:4px;padding-left:11px;border-left:1px solid #ffffff48}
 .weather-row{grid-template-columns:repeat(4,minmax(0,1fr))}.snow-glyph{color:#9eb5bd}

@@ -18,7 +18,7 @@ Deploy `elsewhere/` as the Vercel project root. The included `vercel.json` serve
 - Enter at the start of the trail and see the little explorer walk into the scene. Use WASD or the arrow keys to move, drag to look, hold Shift to run, and press Space to jump. Choose Reset Walk to return to the trailhead. The mouse pointer is not captured.
 - On touch screens, drag the scene to look, use the on-screen pad to move, and tap Run to toggle sprinting.
 - Open Nature Studio to adjust the time, weather (including snowfall on trees and distant ridges), vegetation and wind. These controls update the same world configuration used by the renderer and saved worlds.
-- Use the explorer action buttons to rest on grass, sit on a nearby rock or the ground, gently touch nearby grass, flowers or butterflies, jump, and stand again. During snowfall, use Catch snow to look up and hold both hands out for the falling flakes. The child walks toward nearby interaction spots, the grass bends near their feet, and a selected butterfly flutters toward their raised hand.
+- Choose Lie on ground, Feel the grass, Touch the flower, Sit on rock, Feel the snow, or Smell flowers. The child walks to a nearby spot and performs that activity automatically. Feel the snow starts snowfall if needed. Run, Jump and Stand remain movement controls.
 - Toggle wildflowers, butterflies and songbirds in Nature Studio. Bird calls are a separate sound layer and follow the Songbirds toggle.
 - Save a configuration in the studio; saved worlds persist in local storage on this browser.
 

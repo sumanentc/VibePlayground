@@ -18,7 +18,7 @@ Deploy `elsewhere/` as the Vercel project root. The included `vercel.json` serve
 - Enter at the start of the trail and see the little explorer walk into the scene. Use WASD or the arrow keys to move, drag to look, hold Shift to run, and press Space to jump. Choose Reset Walk to return to the trailhead. The mouse pointer is not captured.
 - On touch screens, drag the scene to look, use the on-screen pad to move, and tap Run to toggle sprinting.
 - Open Nature Studio to adjust the time, weather (including snowfall on trees and distant ridges), vegetation and wind. These controls update the same world configuration used by the renderer and saved worlds.
-- Use the explorer action buttons to rest on grass, sit on a nearby rock or the ground, touch nearby grass or flowers, jump, and stand again. The child walks toward nearby interaction spots.
+- Use the explorer action buttons to rest on grass, sit on a nearby rock or the ground, gently touch nearby grass, flowers or butterflies, jump, and stand again. During snowfall, use Catch snow to look up and hold both hands out for the falling flakes. The child walks toward nearby interaction spots, the grass bends near their feet, and a selected butterfly flutters toward their raised hand.
 - Toggle wildflowers, butterflies and songbirds in Nature Studio. Bird calls are a separate sound layer and follow the Songbirds toggle.
 - Save a configuration in the studio; saved worlds persist in local storage on this browser.
 
@@ -32,4 +32,5 @@ The current save flow keeps multiple local configurations and restores the selec
 
 - `assets/grass_medium_02/` and `assets/rock_moss_set_01/`: Poly Haven, CC0. Original 1K glTF model files and texture dependencies are included. Source pages: [Grass Medium 02](https://polyhaven.com/a/grass_medium_02), [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01). Poly Haven's API and attribution information: https://polyhaven.com/our-api.
 - `assets/pine_sapling_small/` and `assets/forest_ground_01/`: Poly Haven, CC0 1K glTF and PBR ground maps. `assets/lakeside_sunrise_1k.hdr` supplies image-based reflections. Source pages: [Pine Sapling Small](https://polyhaven.com/a/pine_sapling_small), [Forest Ground 01](https://polyhaven.com/a/forrest_ground_01), [Lakeside Sunrise](https://polyhaven.com/a/lakeside_sunrise).
+- `assets/child_character/`: textured, rigged child model plus idle, walk and run clips from CodeLove's [Male Child 01](https://models.codelove.in/models/male-child-01/) and [animation library](https://models.codelove.in/animations/). The included asset license is MIT.
 - `assets/audio/valley-ambience.wav` and `assets/audio/songbirds.wav`: original generated loops for stream and breeze ambience, and separate bird calls.

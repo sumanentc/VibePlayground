@@ -13,7 +13,7 @@ export class Valley {
     this.canvas=canvas;this.config=config;this.clock=new THREE.Clock();this.scene=new THREE.Scene();this.scene.fog=new THREE.FogExp2(0xb6cbbf,.0048);
     this.camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,700);this.camera.position.set(0,2.25,17);this.cameraYaw=.24;this.pitch=.27;this.keys={};this.runMode=false;this.move={x:0,y:0};this.windObjects=[];this.grassMotion=[];this.collisionObjects=[];this.snowCaps=[];this.snowMaterial=new THREE.MeshStandardMaterial({color:0xe8f0ef,roughness:.92,side:THREE.DoubleSide});this.birds=[];this.butterflies=[];this.precipitation=null;this.precipitationType=null;this.flowUniforms=[];this.timeTarget=0;this.elapsed=0;this.gaitPhase=0;this.cameraGoal=new THREE.Vector3();this.lookTarget=new THREE.Vector3();
     this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));this.renderer.setSize(innerWidth,innerHeight);this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.12;
-    this.actionState='idle';this.jumpHeight=0;this.jumpVelocity=0;this.makeLights();this.makeLandscape();this.makeTrail();this.makeCharacter();this.positionWelcomeCamera();this.makeWater();this.makeVegetation();this.makeWildlife();this.makeAtmosphere();this.loadEnvironmentalAssets();this.applyConfig(config);this.handleResize=()=>this.resize();addEventListener('resize',this.handleResize);this.frame=this.frame.bind(this);this.renderer.setAnimationLoop(this.frame);
+    this.actionState='idle';this.jumpHeight=0;this.jumpVelocity=0;this.makeLights();this.makeLandscape();this.makeTrail();this.makeCharacter();this.loadCharacterAsset();this.positionWelcomeCamera();this.makeWater();this.makeVegetation();this.makeWildlife();this.makeAtmosphere();this.loadEnvironmentalAssets();this.applyConfig(config);this.handleResize=()=>this.resize();addEventListener('resize',this.handleResize);this.frame=this.frame.bind(this);this.renderer.setAnimationLoop(this.frame);
   }
   terrain(x,z){
     // A cupped valley falls toward the stream, with gentle meadow rolls and two enclosing ridges.
@@ -89,6 +89,54 @@ export class Valley {
     }
     this.player.userData.bob=body;
   }
+  async loadCharacterAsset(){
+    try{
+      const loader=new GLTFLoader(),assetBase=new URL('../assets/child_character/',import.meta.url).href;
+      const files=['male-child-01.glb','idle.glb','walk.glb','run.glb'];
+      const [character,...clips]=await Promise.all(files.map(file=>loader.loadAsync(new URL(file,assetBase).href)));
+      const model=character.scene,bounds=new THREE.Box3().setFromObject(model),height=bounds.max.y-bounds.min.y;
+      const pivot=new THREE.Group();pivot.rotation.y=Math.PI;this.player.add(pivot);model.position.y=-bounds.min.y;model.scale.setScalar(1.45/height);pivot.add(model);
+      model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true}});
+      this.avatarBody.visible=false;this.player.scale.setScalar(1);this.characterPivot=pivot;this.characterRig=model;
+      this.characterMixer=new THREE.AnimationMixer(model);this.characterActions={};
+      ['idle','walk','run'].forEach((name,index)=>{const clip=clips[index].animations[0];clip.name=name;clip.tracks.forEach(track=>{track.name=track.name.replace(/^Bip01(?=\.| )/,'Bip02')});if(name!=='idle')clip.tracks=clip.tracks.filter(track=>!/^Bip02\.(position|quaternion)$/.test(track.name));this.characterActions[name]=this.characterMixer.clipAction(clip)});
+      this.characterActiveAction=null;this.characterGestureWeight=0;
+      const bone=name=>model.getObjectByName(`Bip02 ${name}`);
+      this.characterBones={spine:bone('Spine'),head:bone('Head'),leftUpper:bone('L UpperArm'),leftForearm:bone('L Forearm'),leftHand:bone('L Hand'),rightUpper:bone('R UpperArm'),rightForearm:bone('R Forearm'),rightHand:bone('R Hand'),leftThigh:bone('L Thigh'),rightThigh:bone('R Thigh'),leftCalf:bone('L Calf'),rightCalf:bone('R Calf')};
+      const missing=Object.entries(this.characterBones).filter(([,joint])=>!joint).map(([key])=>key);if(missing.length)console.warn('Child rig is missing expected joints:',missing);
+      console.info('Loaded the textured, rigged child explorer.');
+    }catch(error){console.warn('Textured child model could not be loaded; using the built-in character:',error)}
+  }
+  rotateBoneToward(bone,child,target,weight){
+    if(!bone||!child||weight<=0)return;
+    bone.updateWorldMatrix(true,true);const start=bone.getWorldPosition(new THREE.Vector3()),end=child.getWorldPosition(new THREE.Vector3()),current=end.sub(start).normalize(),desired=target.clone().sub(start).normalize();
+    if(current.lengthSq()<.001||desired.lengthSq()<.001)return;
+    const delta=new THREE.Quaternion().setFromUnitVectors(current,desired),world=bone.getWorldQuaternion(new THREE.Quaternion()),parent=bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),local=parent.multiply(delta.multiply(world));bone.quaternion.slerp(local,weight);bone.updateWorldMatrix(true,true);
+  }
+  handGoal(side,height,forwardDistance=.34){
+    const yaw=this.player.rotation.y,forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(-Math.cos(yaw),0,Math.sin(yaw));
+    return this.player.position.clone().addScaledVector(forward,forwardDistance).addScaledVector(right,side*.36).add(new THREE.Vector3(0,height,0));
+  }
+  updateCharacterRig(dt,walking,running,pose){
+    if(!this.characterMixer)return;
+    const name=walking?(running?'run':'walk'):'idle',next=this.characterActions[name];
+    if(next&&next!==this.characterActiveAction){if(this.characterActiveAction)this.characterActiveAction.fadeOut(.22);next.reset().fadeIn(.22).play();this.characterActiveAction=next}
+    this.characterMixer.update(dt);
+    const goal=pose==='idle'?0:1;this.characterGestureWeight+=(goal-this.characterGestureWeight)*Math.min(1,dt*7);const w=this.characterGestureWeight,b=this.characterBones;
+    if(!b)return;
+    const lean=pose==='touch-grass' ? .16 : pose==='touch-flower' ? .07 : pose==='touch-butterfly' ? -.02 : 0;
+    if(b.spine)b.spine.rotation.x+=lean*w;
+    if(pose==='sit'){if(b.leftThigh)b.leftThigh.rotation.x+=1.05*w;if(b.rightThigh)b.rightThigh.rotation.x+=1.05*w;if(b.leftCalf)b.leftCalf.rotation.x+=.78*w;if(b.rightCalf)b.rightCalf.rotation.x+=.78*w}
+    if(pose==='touch-grass'){if(b.leftThigh)b.leftThigh.rotation.x+=.38*w;if(b.rightThigh)b.rightThigh.rotation.x+=.38*w;if(b.leftCalf)b.leftCalf.rotation.x+=.72*w;if(b.rightCalf)b.rightCalf.rotation.x+=.72*w}
+    const reach=(side,target)=>{const upper=side>0?b.rightUpper:b.leftUpper,forearm=side>0?b.rightForearm:b.leftForearm,hand=side>0?b.rightHand:b.leftHand;if(!upper||!forearm||!hand)return;const shoulder=upper.getWorldPosition(new THREE.Vector3()),elbow=forearm.getWorldPosition(new THREE.Vector3()),upperLength=shoulder.distanceTo(elbow),direction=target.clone().sub(shoulder).normalize(),outward=new THREE.Vector3(-Math.cos(this.player.rotation.y)*side,0,Math.sin(this.player.rotation.y)*side),bend=shoulder.addScaledVector(direction,upperLength*.76).addScaledVector(outward,upperLength*.42);this.rotateBoneToward(upper,forearm,bend,w*.86);this.rotateBoneToward(forearm,hand,target,w*.9)};
+    if(pose==='touch-grass'&&this.actionTarget?.isObject3D){const target=this.actionTarget.getWorldPosition(new THREE.Vector3());target.y=this.terrain(target.x,target.z)+.13;reach(1,target)}
+    if(pose==='touch-flower'&&this.actionTarget?.bloom){const target=this.actionTarget.bloom.getWorldPosition(new THREE.Vector3());reach(1,target)}
+    if(pose==='touch-butterfly')reach(1,this.handGoal(1,.99,.34));
+    if(pose==='catch-snow'){reach(-1,this.handGoal(-1,1.3,.24));reach(1,this.handGoal(1,1.3,.24));if(b.head)b.head.rotation.x-=.12*w}
+    const pivotX=pose==='sleep'?Math.PI/2:0,pivotY=pose==='sleep' ? .18 : 0;
+    this.characterPivot.rotation.x+=(pivotX-this.characterPivot.rotation.x)*Math.min(1,dt*5);
+    this.characterPivot.position.y+=(pivotY-this.characterPivot.position.y)*Math.min(1,dt*5);
+  }
   trailX(z){return -5.2+1.2*Math.sin((z+4)*.09)}
   makeTrail(){
     const segments=110,start=40,end=-25,width=2.7,positions=[],colors=[],indices=[];const rand=seeded(this.config.seed+31);const soil=[new THREE.Color('#827054'),new THREE.Color('#8c795b'),new THREE.Color('#75674f')];
@@ -103,11 +151,19 @@ export class Valley {
   isBlocked(x,z,ignore=null){return this.collisionObjects.some(o=>{if(o.object===ignore)return false;const next=Math.hypot(x-o.x,z-o.z),current=Math.hypot(this.player.position.x-o.x,this.player.position.z-o.z);return next<o.radius&&(current>=o.radius||next<current-.001)})}
   performAction(kind){
     if(!this.player.visible)return 'Step into the valley first.';this.pendingAction=null;this.actionState='idle';this.actionSeatY=null;this.actionTarget=null;
+    if(kind==='snow'){if(this.config.weather!=='snow')return 'Choose snowfall in Nature Studio first.';this.actionState='catch-snow';return true}
     let result,position;
     if(kind==='sleep'){result=this.nearest(this.grass,8);if(!result)return 'Find a grassy patch to rest on.';position=result.item.position.clone();position.y=this.terrain(position.x,position.z)}
     if(kind==='sit'){result=this.nearest(this.rocks,9);if(!result)return 'Wander closer to a rock first.';const rock=result.item;const bounds=new THREE.Box3().setFromObject(rock);position=rock.position.clone();position.y=bounds.max.y+.03}
     if(kind==='sit-ground'){result=this.nearest(this.grass,5);position=result?result.item.position.clone():this.player.position.clone();position.y=this.terrain(position.x,position.z)+.04}
-    if(kind==='touch'){result=this.nearest(this.flowerSpots,5);if(result)position=result.item.position.clone();else{result=this.nearest(this.grass,5);if(!result)return 'Find a flower or a patch of grass nearby.';position=result.item.position.clone()}position.y=this.terrain(position.x,position.z)}
+    if(kind==='touch'){
+      const options=[{kind:'flower',result:this.nearest(this.flowerSpots,5)},{kind:'grass',result:this.nearest(this.grass,5)},{kind:'butterfly',result:this.nearest(this.butterflies.map(b=>b.group),5)}].filter(option=>option.result).sort((a,b)=>a.result.distance-b.result.distance);
+      if(!options.length)return this.config.weather==='snow'?'Try catching a snowflake, or wander closer to a flower, grass or butterfly.':'Wander closer to some grass, a flower or a butterfly.';
+      const choice=options[0];result=choice.result;kind=`touch-${choice.kind}`;const target=result.item;
+      if(choice.kind==='butterfly'){const dx=this.player.position.x-target.position.x,dz=this.player.position.z-target.position.z,distance=Math.hypot(dx,dz)||1;position=new THREE.Vector3(target.position.x+dx/distance*.82,0,target.position.z+dz/distance*.82);position.y=this.terrain(position.x,position.z)}
+      else{position=target.position.clone();position.y=this.terrain(position.x,position.z)}
+      this.pendingAction={kind,position,target};return true;
+    }
     this.pendingAction={kind,position,target:result?.item||null};return true;
   }
   jump(){if(!this.player.visible)return;this.pendingAction=null;this.actionState='idle';this.actionSeatY=null;if(this.jumpHeight===0){this.jumpVelocity=5.7}}
@@ -176,7 +232,7 @@ export class Valley {
   }
   setDensity(value){this.config.vegetation.density=value;const d=value;this.trees.forEach((t,i)=>{t.visible=((i*.618)%1)<.46+d*.59});this.shrubs?.forEach((o,i)=>o.visible=((i*.731)%1)<.25+d*.72);this.flowers?.forEach((o,i)=>o.visible=this.config.vegetation.flowers!==false&&((Math.floor(i/2)*.331)%1)<.13+d*.8);this.grass?.forEach((o,i)=>o.visible=((i*.219)%1)<.08+d*.9);this.assetVegetation?.forEach((o,i)=>o.visible=((i*.271)%1)<.14+d*.86)}
   setTime(time){this.config.timeOfDay=time;const looks={morning:{sky:'#788f94',horizon:'#e3d8bf',sun:'#ffdfa9',int:2.5,hemi:1.25,fog:0xb8c2b1,exp:1.08,sunpos:[-38,28,-35]},sunset:{sky:'#526a83',horizon:'#e9a275',sun:'#ff9c63',int:2.25,hemi:1.05,fog:0xc39b87,exp:1.08,sunpos:[-48,12,-31]},night:{sky:'#14283b',horizon:'#344c59',sun:'#a9cbd4',int:.48,hemi:.48,fog:0x354f59,exp:.85,sunpos:[23,32,-27]}};const l=looks[time];this.skyMat.uniforms.top.value.set(l.sky);this.skyMat.uniforms.horizon.value.set(l.horizon);this.skyMat.uniforms.sunDir.value.set(...l.sunpos).normalize();this.sun.color.set(l.sun);this.sun.intensity=l.int;this.sun.position.set(...l.sunpos);this.hemi.intensity=l.hemi;this.scene.environmentIntensity=time==='night' ? .12 : time==='sunset' ? .5 : .72;this.scene.fog.color.set(this.config.weather==='snow'?(time==='night'?0x81909a:0xcbd9d7):l.fog);this.renderer.toneMappingExposure=l.exp;this.timeTarget=time==='night'?1:0;}
-  setWeather(weather){this.config.weather=weather;this.snowCaps.forEach(cap=>cap.visible=weather==='snow');const labels={clear:'A clear morning',rain:'Rain in the valley',fog:'A soft valley fog',snow:'Snowfall in the valley'};document.querySelector('#weather-label').textContent=labels[weather];if(weather==='fog'){this.scene.fog.density=.015;this.scene.fog.color.set(this.config.timeOfDay==='night'?0x455b61:0xc0cfc4)}else if(weather==='snow'){this.scene.fog.density=.006;this.scene.fog.color.set(this.config.timeOfDay==='night'?0x81909a:0xcbd9d7)}else{this.scene.fog.density=weather==='rain'?.008:.0048;}
+  setWeather(weather){this.config.weather=weather;this.snowCaps.forEach(cap=>cap.visible=weather==='snow');const labels={clear:'A clear morning',rain:'Rain in the valley',fog:'A soft valley fog',snow:'Snowfall in the valley'};document.querySelector('#weather-label').textContent=labels[weather];const snowAction=document.querySelector('#snow-action');if(snowAction)snowAction.hidden=weather!=='snow';if(weather!=='snow'&&this.actionState==='catch-snow')this.actionState='idle';if(weather==='fog'){this.scene.fog.density=.015;this.scene.fog.color.set(this.config.timeOfDay==='night'?0x455b61:0xc0cfc4)}else if(weather==='snow'){this.scene.fog.density=.006;this.scene.fog.color.set(this.config.timeOfDay==='night'?0x81909a:0xcbd9d7)}else{this.scene.fog.density=weather==='rain'?.008:.0048;}
     if(this.precipitation){this.scene.remove(this.precipitation);this.precipitation.geometry.dispose();this.precipitation.material.dispose();this.precipitation=null;this.precipitationType=null}if(weather==='rain'||weather==='snow'){const isSnow=weather==='snow',n=isSnow?1500:1050,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*62;pos[i*3+1]=Math.random()*25;pos[i*3+2]=(Math.random()-.5)*62}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));this.precipitation=new THREE.Points(g,new THREE.PointsMaterial({color:isSnow?0xf4f8f3:0xd4e0df,size:isSnow ? .13 : .075,transparent:true,opacity:isSnow ? .88 : .58,depthWrite:false}));this.precipitationType=weather;this.scene.add(this.precipitation)} }
   setWind(v){this.config.wind=v;this.windObjects.forEach((o,i)=>o.userData.sway=v*(.4+(i%7)*.08))}
   setWildlife(kind,on){this.config.wildlife[kind]=on;const group=kind==='birds'?this.birds:this.butterflies;group.forEach(item=>item.group.visible=on)}
@@ -193,27 +249,29 @@ export class Valley {
     }
     let groundY=this.terrain(this.player.position.x,this.player.position.z);if(this.actionState==='sit'&&this.actionSeatY!==null)groundY=this.actionSeatY;else if(this.actionState==='sleep'){const yaw=this.player.rotation.y;for(let along=-.25;along<=1.9;along+=.25){for(const side of [-.32,0,.32]){const x=this.player.position.x+Math.sin(yaw)*along+Math.cos(yaw)*side,z=this.player.position.z+Math.cos(yaw)*along-Math.sin(yaw)*side;groundY=Math.max(groundY,this.terrain(x,z))}}groundY+=.035}if(this.jumpVelocity!==0||this.jumpHeight>0){this.jumpHeight+=this.jumpVelocity*dt;this.jumpVelocity-=14*dt;if(this.jumpHeight<=0){this.jumpHeight=0;this.jumpVelocity=0}}this.player.position.y=groundY+this.jumpHeight;
     const running=walking&&runningNow,step=this.gaitPhase,pose=this.actionState;
-    const poseBody=pose==='sleep' ? Math.PI/2 : pose==='sit' ? .16 : walking ? (running ? -.09 : -.035) : Math.sin(t*.7)*.008;
+    const poseBody=pose==='sleep' ? Math.PI/2 : pose==='sit' ? .16 : pose==='touch-grass' ? -.27 : pose==='touch-flower' ? -.08 : pose==='touch-butterfly' ? -.045 : pose==='catch-snow' ? -.025 : walking ? (running ? -.09 : -.035) : Math.sin(t*.7)*.008;
     this.avatarBody.rotation.x+=(poseBody-this.avatarBody.rotation.x)*Math.min(1,dt*5);
-    const bodyY=pose==='sleep' ? .23 : pose==='sit' ? .02 : walking ? .025+Math.abs(Math.sin(step*2))*(running ? .052 : .028) : Math.sin(t*1.35)*.012;
+    const bodyY=pose==='sleep' ? .23 : pose==='sit' ? .02 : pose==='touch-grass' ? -.075 : walking ? .025+Math.abs(Math.sin(step*2))*(running ? .052 : .028) : Math.sin(t*1.35)*.012;
     this.avatarBody.position.y+=(bodyY-this.avatarBody.position.y)*Math.min(1,dt*6);
     const sway=walking ? Math.sin(step)*(running ? .035 : .018) : Math.sin(t*.65)*.012;
     this.avatarBody.rotation.z+=(sway-this.avatarBody.rotation.z)*Math.min(1,dt*5);
     const headYaw=pose==='sleep'?0:walking?Math.sin(step*.48)*.045:Math.sin(t*.42)*.028;
     const headTilt=pose==='sleep'?0:walking?Math.sin(step*.5)*.018:Math.sin(t*.61)*.012;
-    const headNod=pose==='sleep'?0:walking?(running?-.045:-.018):Math.sin(t*.83)*.009;
+    const headNod=pose==='sleep' ? 0 : pose==='touch-grass' ? -.29 : pose==='touch-flower' ? -.1 : pose==='touch-butterfly' ? .17 : pose==='catch-snow' ? .25 : walking ? (running ? -.045 : -.018) : Math.sin(t*.83)*.009;
     this.avatarHead.rotation.y+=(headYaw-this.avatarHead.rotation.y)*Math.min(1,dt*3.5);
     this.avatarHead.rotation.z+=(headTilt-this.avatarHead.rotation.z)*Math.min(1,dt*3.5);
     this.avatarHead.rotation.x+=(headNod-this.avatarHead.rotation.x)*Math.min(1,dt*3.5);
     const blinkPhase=(t+1.7)%4.8,blink=pose==='sleep'?1:blinkPhase<.15?Math.sin(blinkPhase/.15*Math.PI):0;
     this.avatarEyes.forEach(eye=>{eye.scale.y=1-blink*.9});
-    this.avatarLegs.forEach((leg,i)=>{const stride=running ? .72 : .48,target=pose==='sit' ? 1.12 : pose==='sleep' ? 0 : walking ? Math.sin(step+i*Math.PI)*stride : Math.sin(t*1.2+i)*.012;leg.rotation.x+=(target-leg.rotation.x)*Math.min(1,dt*9)});
-    this.avatarKnees.forEach((knee,i)=>{const bend=pose==='sit' ? .8 : walking ? Math.max(0,Math.sin(step+i*Math.PI+Math.PI*.3))*(running ? .8 : .36) : Math.sin(t*.8+i)*.01;knee.rotation.x+=(bend-knee.rotation.x)*Math.min(1,dt*10)});
-    this.avatarArms.forEach((arm,i)=>{const swing=running ? .62 : .38,target=pose==='touch'&&i===0 ? 1.08 : pose==='sleep' ? 0 : walking ? Math.sin(step+i*Math.PI+Math.PI)*swing : pose==='sit' ? .22 : Math.sin(t*.9+i)*.015;arm.rotation.x+=(target-arm.rotation.x)*Math.min(1,dt*8)});
-    this.avatarElbows.forEach((elbow,i)=>{const bend=pose==='sit' ? .15 : walking ? (running ? .32 : .1) : Math.sin(t*.7+i)*.015;elbow.rotation.x+=(bend-elbow.rotation.x)*Math.min(1,dt*8)});
-    if(pose==='touch'&&this.actionTarget?.bloom)this.actionTarget.bloom.scale.setScalar(1+Math.sin(t*4)*.13);
+    this.avatarLegs.forEach((leg,i)=>{const stride=running ? .72 : .48,target=pose==='sit' ? 1.12 : pose==='sleep' ? 0 : pose==='touch-grass' ? .48 : walking ? Math.sin(step+i*Math.PI)*stride : Math.sin(t*1.2+i)*.012;leg.rotation.x+=(target-leg.rotation.x)*Math.min(1,dt*9)});
+    this.avatarKnees.forEach((knee,i)=>{const bend=pose==='sit' ? .8 : pose==='touch-grass' ? .58 : walking ? Math.max(0,Math.sin(step+i*Math.PI+Math.PI*.3))*(running ? .8 : .36) : Math.sin(t*.8+i)*.01;knee.rotation.x+=(bend-knee.rotation.x)*Math.min(1,dt*10)});
+    this.avatarArms.forEach((arm,i)=>{const swing=running ? .62 : .38,target=pose==='touch-grass'&&i===0 ? 1.2 : pose==='touch-flower'&&i===0 ? 1.08 : pose==='touch-butterfly'&&i===1 ? .28 : pose==='sleep' ? 0 : walking ? Math.sin(step+i*Math.PI+Math.PI)*swing : pose==='sit' ? .22 : Math.sin(t*.9+i)*.015;arm.rotation.x+=(target-arm.rotation.x)*Math.min(1,dt*8);const spread=pose==='catch-snow'?(i===0?-1.9:1.9):pose==='touch-butterfly'&&i===1?-1.35:0;arm.rotation.z+=(spread-arm.rotation.z)*Math.min(1,dt*7)});
+    this.avatarElbows.forEach((elbow,i)=>{const bend=pose==='sit' ? .15 : pose==='catch-snow' ? .34 : pose==='touch-grass'||pose==='touch-flower' ? .24 : walking ? (running ? .32 : .1) : Math.sin(t*.7+i)*.015;elbow.rotation.x+=(bend-elbow.rotation.x)*Math.min(1,dt*8)});
+    if(pose==='touch-flower'&&this.actionTarget?.bloom)this.actionTarget.bloom.scale.setScalar(1+Math.sin(t*4)*.13);
+    this.updateCharacterRig(dt,walking,running,pose);
     if(this.player.visible){const followDistance=this.cameraDistance||5.7;this.cameraGoal.set(this.player.position.x+Math.sin(this.cameraYaw)*followDistance,this.player.position.y+2.15+this.pitch*1.45,this.player.position.z+Math.cos(this.cameraYaw)*followDistance);this.camera.position.lerp(this.cameraGoal,Math.min(1,dt*5));this.lookTarget.set(this.player.position.x,this.player.position.y+1.12,this.player.position.z);this.camera.lookAt(this.lookTarget)}
     this.windObjects.forEach((o,i)=>{o.rotation.z=Math.sin(t*(.55+o.userData.sway)+i)*.018*o.userData.sway;o.rotation.x=Math.cos(t*.45+i*.7)*.009*o.userData.sway});this.grassMotion.forEach(g=>{if(!g.mesh.visible)return;const q=t*.74+g.phase,wind=this.config.wind,dx=g.mesh.position.x-this.player.position.x,dz=g.mesh.position.z-this.player.position.z,distance=Math.hypot(dx,dz),touch=this.player.visible&&distance<2.15?Math.pow(1-distance/2.15,2):0,awayX=distance>.001?dx/distance:0,awayZ=distance>.001?dz/distance:0;g.mesh.rotation.z=g.baseZ+Math.sin(q+g.mesh.position.z*.12)*(.012+wind*.1)+awayX*touch*.52;g.mesh.rotation.x=g.baseX+Math.cos(q*.83+g.mesh.position.x*.1)*(.008+wind*.075)+awayZ*touch*.52});this.birds.forEach(b=>{const q=t*b.speed+b.phase;b.group.position.set(b.origin.x+Math.sin(q)*3,b.origin.y+Math.sin(q*1.8)*.62,b.origin.z+Math.cos(q*.67)*3);b.group.rotation.y=Math.atan2(Math.cos(q)*3,-Math.sin(q*.67)*2);b.wings.forEach((wing,i)=>wing.rotation.z=Math.sin(t*11+b.phase)*(i?-.45:.45))});this.butterflies.forEach(b=>{const q=t*b.speed+b.phase;let x=b.origin.x+Math.sin(q)*1.1,y=b.origin.y+Math.sin(q*2.4)*.36,z=b.origin.z+Math.cos(q*.8)*1.1;if(this.player.visible){const dx=x-this.player.position.x,dz=z-this.player.position.z,distance=Math.hypot(dx,dz),space=distance<4.5?Math.pow(1-distance/4.5,2):0;if(space){x+=dx/(distance||1)*space*2.4;y+=space*.7;z+=dz/(distance||1)*space*2.4}}const ease=Math.min(1,dt*2.2);b.group.position.x+=(x-b.group.position.x)*ease;b.group.position.y+=(y-b.group.position.y)*ease;b.group.position.z+=(z-b.group.position.z)*ease;b.group.rotation.y=q;b.wings.forEach((wing,i)=>wing.rotation.y=(i?1:-1)*(.22+Math.abs(Math.sin(t*16+b.phase))*.55))});this.clouds.forEach((c,i)=>{c.position.x+=dt*(.12+this.config.wind*.45);if(c.position.x>100)c.position.x=-100});
+    if(pose==='touch-butterfly'&&this.actionTarget){const visitor=this.butterflies.find(b=>b.group===this.actionTarget);if(visitor){const hover=this.handGoal(1,.99,.34).add(new THREE.Vector3(Math.sin(t*1.7)*.1,Math.sin(t*2.1)*.09,Math.cos(t*1.5)*.1));visitor.group.position.lerp(hover,Math.min(1,dt*4));visitor.group.rotation.y=this.player.rotation.y+Math.sin(t)*.12}}
     if(this.precipitation){const a=this.precipitation.geometry.attributes.position,isSnow=this.precipitationType==='snow',fallSpeed=isSnow?2.1:17;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*fallSpeed,x=a.getX(i),z=a.getZ(i);if(isSnow){x+=Math.sin(t*.8+i)*dt*(.22+this.config.wind*.45);z+=Math.cos(t*.63+i*.4)*dt*.18}if(y<0){y=23+Math.random()*4;x=(Math.random()-.5)*62;z=(Math.random()-.5)*62}a.setXYZ(i,x,y,z)}a.needsUpdate=true}
     const waterPos=this.river.geometry.attributes.position;for(let i=0;i<waterPos.count;i++){const x=this.riverBase[i*3],y=this.riverBase[i*3+1],z=this.riverBase[i*3+2];waterPos.setY(i,y+Math.sin(z*.9+t*1.45+x*.65)*.035+Math.sin(z*.35-t*.8)*.022)}waterPos.needsUpdate=true;this.river.geometry.computeVertexNormals();const pulse=1+Math.sin(t*2.3)*.035;this.foam.scale.set(pulse,1,pulse);this.waterfallGroup.children.forEach((m,i)=>{m.position.y=2.4+Math.sin(t*2.5+i)*.055;m.material.opacity=.64+Math.sin(t*3+i)*.08});this.renderer.render(this.scene,this.camera);
   }
